@@ -91,8 +91,8 @@ taskflow/
 ### Local Setup
 
 ```bash
-git clone https://github.com/TRCharan/taskflow.git
-cd taskflow
+git clone https://github.com/waqarwali/taskflow-sqe.git
+cd taskflow-sqe
 
 python -m venv venv
 source venv/bin/activate        # Windows: venv\Scripts\activate
@@ -173,3 +173,63 @@ railway run flask seed-db
 ## License
 
 MIT — free to use, modify, and learn from.
+
+---
+
+## Software Quality Engineering and Testing
+
+This project was evaluated as part of a Software Quality Engineering assignment using manual testing, white-box testing, browser automation, API testing, and performance testing.
+
+### Testing Summary
+
+| Testing Activity | Test Cases / Samples | Result |
+|---|---:|---|
+| Black-box testing | 12 test cases | 11 passed, 1 failed |
+| White-box testing | 6 test cases | 6 passed |
+| Combined black-box and white-box | 18 test cases | 17 passed, 1 failed |
+| Selenium automation | 4 automated scripts | All passed |
+| Postman API testing | 5 collection requests, including negative authentication testing | Executed |
+| JMeter (5 users) | 50 samples | 0% errors |
+| JMeter (20 users) | 200 samples | 0% errors |
+
+### Black-box and White-box Testing
+
+Black-box testing covered equivalence partitioning, boundary value analysis, decision table testing, state transition testing, scenario-based testing, and error guessing.
+
+White-box testing was performed on the `get_token()` function in the REST API. Six independent paths were tested.
+
+### Defect Identified
+
+**DEF-01: Duplicate project names are accepted**
+
+- Severity: Medium
+- Priority: Medium
+- Status: Open
+- Actual result: The application accepts a project name that already exists.
+- Expected result: Duplicate project names should be rejected.
+
+### Automated and API Testing
+
+Selenium WebDriver with JavaScript was used to automate four browser test scripts covering login, invalid login, project creation, and task creation.
+
+Postman was used to test the REST API through POST, GET, PATCH, and DELETE requests. Testing included a negative authentication scenario.
+
+### Performance Testing
+
+Apache JMeter was used to evaluate the application under two load configurations:
+
+- 5 virtual users: 50 samples, average response time 3.46 ms, 0% errors.
+- 20 virtual users: 200 samples, average response time 3.79 ms, 0% errors.
+
+These results represent local testing against the Flask development server and should not be interpreted as production capacity measurements.
+
+### Testing Deliverables
+
+- `whitebox_tests.py` — White-box test script.
+- `selenium_tests/` — Selenium automation scripts and execution results.
+- `postman_collection.json` — Postman API testing collection.
+- `jmeter/TaskFlow_Load_Test.jmx` — JMeter test plan.
+- `jmeter/results_5_users.jtl` — Results for 5 virtual users.
+- `jmeter/results_20_users.jtl` — Results for 20 virtual users.
+- `jmeter/jmeter_results_summary.md` — Performance analysis.
+- `test_execution_and_defect_report.docx` — Test execution and defect report.
