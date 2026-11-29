@@ -1,0 +1,16 @@
+{
+  "name": "selenium_tests",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node test_login.js && node test_invalid_login.js && node test_project_creation.js && node test_task_creation.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "selenium-webdriver": "^4.51.0"
+  }
+}
