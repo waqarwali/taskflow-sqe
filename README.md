@@ -233,3 +233,41 @@ These results represent local testing against the Flask development server and s
 - `jmeter/results_20_users.jtl` — Results for 20 virtual users.
 - `jmeter/jmeter_results_summary.md` — Performance analysis.
 - `test_execution_and_defect_report.docx` — Test execution and defect report.
+
+---
+
+## Running the SQE Tests
+
+### White-box Tests
+
+Start the Flask application, then run:
+
+```powershell
+python whitebox_tests.py
+```
+
+This executes six test cases against the JWT authentication endpoint.
+
+### Selenium Browser Tests
+
+Start the Flask application in one terminal. In another terminal:
+
+```powershell
+cd selenium_tests
+npm install
+npm test
+```
+
+Four browser tests are executed: valid login, invalid login, project creation, and task creation.
+
+### JMeter Performance Tests
+
+Open Apache JMeter and load `jmeter/TaskFlow_Load_Test.jmx`.
+
+The test plan supports 5 users by default and can be configured for 20 users. See `jmeter/jmeter_results_summary.md` for execution details and results.
+
+### Postman API Tests
+
+Import `postman_collection.json` into Postman.
+
+Run the authentication request first, followed by the protected requests. The collection includes project operations, task updates, and negative authentication testing.
