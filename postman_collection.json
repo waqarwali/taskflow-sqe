@@ -1,0 +1,346 @@
+{
+  "info": {
+    "name": "TaskFlow API Testing",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "API-01 - Generate Authentication Token",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"email\": \"charan@taskflow.com\",\n    \"password\": \"user123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/token",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "token"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response contains authentication token\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data).to.have.property(\"token\");",
+              "    pm.expect(data.token).to.be.a(\"string\").and.not.empty;",
+              "});",
+              "",
+              "pm.test(\"Response contains user details\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data).to.have.property(\"user\");",
+              "    pm.expect(data.user.email).to.eql(\"charan@taskflow.com\");",
+              "});",
+              "",
+              "// Save token for subsequent API requests",
+              "const response = pm.response.json();",
+              "pm.collectionVariables.set(\"token\", response.token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API-02 - Get All Projects",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/projects",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "projects"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response is an array\", function () {",
+              "    pm.expect(pm.response.json()).to.be.an(\"array\");",
+              "});",
+              "",
+              "pm.test(\"Each project contains required fields\", function () {",
+              "    const projects = pm.response.json();",
+              "",
+              "    projects.forEach(function(project) {",
+              "        pm.expect(project).to.have.property(\"id\");",
+              "        pm.expect(project).to.have.property(\"name\");",
+              "    });",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API-03 - Create Project",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"name\": \"Postman API Test Project\",\r\n    \"description\": \"Project created through Postman for SQE Assignment 3\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/projects",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "projects"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Project has the correct name\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.name).to.eql(\"Postman API Test Project\");",
+              "});",
+              "",
+              "pm.test(\"Project contains an ID\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data).to.have.property(\"id\");",
+              "    pm.expect(data.id).to.be.a(\"number\");",
+              "});",
+              "",
+              "// Save project ID for subsequent requests",
+              "const project = pm.response.json();",
+              "pm.collectionVariables.set(\"projectId\", project.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API-04 — Update task (PATCH)",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"status\": \"in_progress\",\r\n    \"priority\": \"high\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/tasks/TASK_ID",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "tasks",
+            "TASK_ID"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Task status was updated\", function () {",
+              "    const data = pm.response.json();",
+              "    pm.expect(data.status).to.eql(\"in_progress\");",
+              "});",
+              "",
+              "pm.test(\"Task priority is high\", function () {",
+              "    pm.expect(pm.response.json().priority).to.eql(\"high\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API-05 — Delete task",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/tasks/7",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "tasks",
+            "7"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Deletion confirmation is returned\", function () {",
+              "    pm.expect(pm.response.json().message).to.eql(\"Task deleted\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "API-06 - Get All Projects (Negative)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/projects",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "projects"
+          ]
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Response is an array\", function () {",
+              "    pm.expect(pm.response.json()).to.be.an(\"array\");",
+              "});",
+              "",
+              "pm.test(\"Each project contains required fields\", function () {",
+              "    const projects = pm.response.json();",
+              "",
+              "    projects.forEach(function(project) {",
+              "        pm.expect(project).to.have.property(\"id\");",
+              "        pm.expect(project).to.have.property(\"name\");",
+              "    });",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:5000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "projectId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "taskId",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
